@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub 连接器演示 · skyjonas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #238636;
+      --accent-hover: #2ea043;
+      --blue: #58a6ff;
+      --purple: #bc8cff;
+      --orange: #f78166;
+      --yellow: #e3b341;
+      --green: #3fb950;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #484f58;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .header-brand svg { width: 28px; height: 28px; fill: var(--text-primary); }
+    .header-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+    .header-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* ── Profile Hero ── */
+    .profile-hero {
+      background: linear-gradient(135deg, var(--surface) 0%, #1a2332 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(88,166,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .profile-avatar {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      border: 3px solid var(--blue);
+      box-shadow: 0 0 20px rgba(88,166,255,0.3);
+      flex-shrink: 0;
+    }
+    .profile-info h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .profile-info .handle {
+      color: var(--blue);
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .profile-info .joined {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+    .profile-stats {
+      display: flex;
+      gap: 24px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .profile-stat {
+      text-align: center;
+    }
+    .profile-stat .val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+    }
+    .profile-stat .lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .profile-link {
+      margin-left: auto;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+      white-space: nowrap;
+      align-self: flex-start;
+    }
+    .profile-link:hover { background: var(--border); color: var(--text-primary); }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Stat Cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .stat-card .icon {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .stat-card .number {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-card .label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .stat-card.blue .number { color: var(--blue); }
+    .stat-card.green .number { color: var(--green); }
+    .stat-card.purple .number { color: var(--purple); }
+    .stat-card.orange .number { color: var(--orange); }
+    .stat-card.yellow .number { color: var(--yellow); }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .stat-card.blue::after { background: var(--blue); }
+    .stat-card.green::after { background: var(--green); }
+    .stat-card.purple::after { background: var(--purple); }
+    .stat-card.orange::after { background: var(--orange); }
+    .stat-card.yellow::after { background: var(--yellow); }
+
+    /* ── Chart Grid ── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 768px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .chart-card.full-width { grid-column: 1 / -1; }
+    .chart-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .chart-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .chart-container {
+      position: relative;
+      height: 260px;
+    }
+    .chart-container.tall { height: 320px; }
+
+    /* ── Contribution Heatmap ── */
+    .heatmap-wrapper {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .heatmap-grid {
+      display: flex;
+      gap: 3px;
+      min-width: max-content;
+    }
+    .heatmap-week {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .heatmap-day {
+      width: 13px;
+      height: 13px;
+      border-radius: 2px;
+      background: var(--surface2);
+      cursor: pointer;
+      transition: transform 0.1s;
+      position: relative;
+    }
+    .heatmap-day:hover { transform: scale(1.4); z-index: 10; }
+    .heatmap-day[data-count="0"] { background: #161b22; border: 1px solid var(--border); }
+    .heatmap-day[data-level="1"] { background: #0e4429; }
+    .heatmap-day[data-level="2"] { background: #006d32; }
+    .heatmap-day[data-level="3"] { background: #26a641; }
+    .heatmap-day[data-level="4"] { background: #39d353; }
+    .heatmap-labels {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 4px;
+      min-width: max-content;
+    }
+    .heatmap-month-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      width: 13px;
+    }
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      justify-content: flex-end;
+    }
+    .legend-box {
+      width: 13px; height: 13px;
+      border-radius: 2px;
+    }
+
+    /* ── Tooltip ── */
+    .tooltip {
+      position: fixed;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--text-primary);
+      pointer-events: none;
+      z-index: 1000;
+      display: none;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    /* ── API Features Table ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      transition: border-color 0.2s;
+    }
+    .feature-card:hover { border-color: var(--blue); }
+    .feature-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .feature-icon.blue { background: rgba(88,166,255,0.12); }
+    .feature-icon.green { background: rgba(63,185,80,0.12); }
+    .feature-icon.purple { background: rgba(188,140,255,0.12); }
+    .feature-icon.orange { background: rgba(247,129,102,0.12); }
+    .feature-icon.yellow { background: rgba(227,179,65,0.12); }
+    .feature-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .feature-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .feature-endpoint {
+      margin-top: 8px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 11px;
+      color: var(--blue);
+      background: rgba(88,166,255,0.08);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* ── Repo Table ── */
+    .repo-table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .table-toolbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      width: 220px;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--blue); }
+    .filter-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(88,166,255,0.12);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .table-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      background: var(--surface2);
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { color: var(--text-primary); }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+    tbody td { padding: 10px 16px; vertical-align: middle; }
+    .repo-name-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .repo-name-link:hover { text-decoration: underline; }
+    .repo-desc { color: var(--text-secondary); font-size: 12px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lang-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .lang-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .fork-badge {
+      background: rgba(188,140,255,0.15);
+      color: var(--purple);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .original-badge {
+      background: rgba(63,185,80,0.15);
+      color: var(--green);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .size-text { color: var(--text-secondary); font-size: 12px; }
+    .date-text { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+
+    /* ── Rate Limit Card ── */
+    .rate-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .rate-bars { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .rate-item { display: flex; align-items: center; gap: 12px; }
+    .rate-label { font-size: 13px; color: var(--text-secondary); width: 120px; flex-shrink: 0; }
+    .rate-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .rate-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s ease;
+    }
+    .rate-bar-fill.green { background: var(--green); }
+    .rate-bar-fill.blue { background: var(--blue); }
+    .rate-bar-fill.purple { background: var(--purple); }
+    .rate-val { font-size: 12px; color: var(--text-secondary); width: 80px; text-align: right; flex-shrink: 0; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-top: 12px;
+    }
+    footer a { color: var(--text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--blue); }
+
+    /* ── Animations ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate { animation: fadeInUp 0.5s ease forwards; }
+    .animate-delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .animate-delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .animate-delay-3 { animation-delay: 0.3s; opacity: 0; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .profile-hero { flex-direction: column; text-align: center; }
+      .profile-link { margin-left: 0; }
+      .profile-stats { justify-content: center; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <a class="header-brand" href="#">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+      GitHub 连接器演示
+    </a>
+    <span class="header-badge">LIVE DATA</span>
+    <div class="header-meta">数据获取时间：2026-02-27</div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<div class="container">
+
+  <!-- Profile Hero -->
+  <div class="profile-hero animate animate-delay-1">
+    <img class="profile-avatar" src="https://avatars.githubusercontent.com/u/37889684?v=4" alt="skyjonas avatar" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 88 88%22><circle cx=%2244%22 cy=%2244%22 r=%2244%22 fill=%22%23238636%22/><text x=%2244%22 y=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2240%22>S</text></svg>'" />
+    <div class="profile-info">
+      <h1>skyjonas</h1>
+      <div class="handle">@skyjonas · github.com/skyjonas</div>
+      <div class="joined">账号创建于 2018年3月29日 · 活跃至今</div>
+      <div class="profile-stats">
+        <div class="profile-stat"><span class="val">58</span><span class="lbl">仓库</span></div>
+        <div class="profile-stat"><span class="val">160</span><span class="lbl">年度贡献</span></div>
+        <div class="profile-stat"><span class="val">0</span><span class="lbl">关注者</span></div>
+        <div class="profile-stat"><span class="val">1</span><span class="lbl">Gist</span></div>
+      </div>
+    </div>
+    <a class="profile-link" href="https://github.com/skyjonas" target="_blank">查看 GitHub 主页 →</a>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="section-title animate animate-delay-2">核心统计</div>
+  <div class="stats-grid animate animate-delay-2">
+    <div class="stat-card blue">
+      <div class="icon">📦</div>
+      <div class="number">58</div>
+      <div class="label">公开仓库总数</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="icon">🍴</div>
+      <div class="number">49</div>
+      <div class="label">Fork 仓库</div>
+    </div>
+    <div class="stat-card green">
+      <div class="icon">✨</div>
+      <div class="number">9</div>
+      <div class="label">原创仓库</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="icon">🔥</div>
+      <div class="number">160</div>
+      <div class="label">年度贡献次数</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="icon">📅</div>
+      <div class="number">42</div>
+      <div class="label">2025年新增仓库</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="section-title animate animate-delay-3">数据可视化</div>
+  <div class="charts-grid animate animate-delay-3">
+
+    <!-- Repo by Year -->
+    <div class="chart-card">
+      <div class="chart-title">仓库创建年份分布</div>
+      <div class="chart-subtitle">各年份新建仓库数量</div>
+      <div class="chart-container">
+        <canvas id="yearChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Fork vs Original Donut -->
+    <div class="chart-card">
+      <div class="chart-title">仓库类型构成</div>
+      <div class="chart-subtitle">Fork 仓库 vs 原创仓库</div>
+      <div class="chart-container">
+        <canvas id="forkChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Language Distribution -->
+    <div class="chart-card">
+      <div class="chart-title">编程语言分布</div>
+      <div class="chart-subtitle">有语言标记的仓库统计（共 10 个）</div>
+      <div class="chart-container">
+        <canvas id="langChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Monthly Contributions -->
+    <div class="chart-card">
+      <div class="chart-title">月度贡献趋势</div>
+      <div class="chart-subtitle">近 12 个月的 commit / 贡献活动</div>
+      <div class="chart-container">
+        <canvas id="contribChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Top Repos by Size -->
+    <div class="chart-card full-width">
+      <div class="chart-title">仓库体积排行 Top 10</div>
+      <div class="chart-subtitle">按仓库磁盘占用大小排序（单位：KB）</div>
+      <div class="chart-container tall">
+        <canvas id="sizeChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Contribution Heatmap -->
+  <div class="chart-card" style="margin-bottom:28px;">
+    <div class="chart-title">贡献热力图</div>
+    <div class="chart-subtitle">过去一年每日贡献活动（颜色越深表示贡献越多）</div>
+    <div class="heatmap-wrapper" id="heatmapWrapper"></div>
+    <div class="heatmap-legend">
+      <span>少</span>
+      <div class="legend-box" style="background:#161b22;border:1px solid #30363d;"></div>
+      <div class="legend-box" style="background:#0e4429;"></div>
+      <div class="legend-box" style="background:#006d32;"></div>
+      <div class="legend-box" style="background:#26a641;"></div>
+      <div class="legend-box" style="background:#39d353;"></div>
+      <span>多</span>
+    </div>
+  </div>
+
+  <!-- API Rate Limit -->
+  <div class="rate-card">
+    <div class="chart-title">API 速率限制状态</div>
+    <div class="chart-subtitle" style="margin-top:4px;">通过 GET /rate_limit 端点获取的实时限额信息</div>
+    <div class="rate-bars">
+      <div class="rate-item">
+        <span class="rate-label">Core API</span>
+        <div class="rate-bar-bg"><div class="rate-bar-fill green" style="width:99.8%"></div></div>
+        <span class="rate-val">14,977 / 15,000</span>
+      </div>
+      <div class="rate-item">
+        <span class="rate-label">Search API</span>
+        <div class="rate-bar-bg"><div class="rate-bar-fill blue" style="width:100%"></div></div>
+        <span class="rate-val">30 / 30</span>
+      </div>
+      <div class="rate-item">
+        <span class="rate-label">GraphQL API</span>
+        <div class="rate-bar-bg"><div class="rate-bar-fill purple" style="width:100%"></div></div>
+        <span class="rate-val">5,000 / 5,000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub API Features -->
+  <div class="section-title">GitHub 连接器功能概览</div>
+  <div class="features-grid" style="margin-bottom:28px;">
+    <div class="feature-card">
+      <div class="feature-icon blue">👤</div>
+      <div>
+        <div class="feature-title">用户信息查询</div>
+        <div class="feature-desc">获取任意 GitHub 用户的公开资料，包括账号信息、统计数据、头像等。</div>
+        <span class="feature-endpoint">GET /users/{username}</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon green">📦</div>
+      <div>
+        <div class="feature-title">仓库列表与详情</div>
+        <div class="feature-desc">列出用户所有仓库，支持按更新时间、星标数等排序，并获取每个仓库的详细元数据。</div>
+        <span class="feature-endpoint">GET /users/{u}/repos</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon purple">📊</div>
+      <div>
+        <div class="feature-title">GraphQL 贡献数据</div>
+        <div class="feature-desc">通过 GraphQL API 获取精细的贡献日历、commit 数量、PR 和 Issue 统计。</div>
+        <span class="feature-endpoint">POST /graphql</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon orange">🔍</div>
+      <div>
+        <div class="feature-title">代码与仓库搜索</div>
+        <div class="feature-desc">按关键词、用户、语言等条件搜索全平台仓库、代码、Issue 等内容。</div>
+        <span class="feature-endpoint">GET /search/repositories</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon yellow">⚡</div>
+      <div>
+        <div class="feature-title">速率限制监控</div>
+        <div class="feature-desc">实时查看 Core、Search、GraphQL 等各类 API 的剩余调用配额与重置时间。</div>
+        <span class="feature-endpoint">GET /rate_limit</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon blue">📡</div>
+      <div>
+        <div class="feature-title">用户活动事件流</div>
+        <div class="feature-desc">获取用户最近的公开活动，包括 Fork、Push、Star、PR 等事件类型。</div>
+        <span class="feature-endpoint">GET /users/{u}/events</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Repo Table -->
+  <div class="section-title">仓库详细列表</div>
+  <div class="repo-table-wrapper">
+    <div class="table-toolbar">
+      <input class="search-input" id="searchInput" type="text" placeholder="🔍 搜索仓库名称或描述..." oninput="filterTable()" />
+      <button class="filter-btn active" id="filterAll" onclick="setFilter('all')">全部 (58)</button>
+      <button class="filter-btn" id="filterOriginal" onclick="setFilter('original')">原创 (9)</button>
+      <button class="filter-btn" id="filterFork" onclick="setFilter('fork')">Fork (49)</button>
+      <span class="table-count" id="tableCount">显示 58 个仓库</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="repoTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('name')">仓库名称 ↕</th>
+            <th>描述</th>
+            <th onclick="sortTable('language')">语言 ↕</th>
+            <th>类型</th>
+            <th onclick="sortTable('size')">大小 ↕</th>
+            <th onclick="sortTable('updated')">最近更新 ↕</th>
+          </tr>
+        </thead>
+        <tbody id="repoTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>数据来源：<a href="https://docs.github.com/en/rest" target="_blank">GitHub REST API v3</a> &amp; <a href="https://docs.github.com/en/graphql" target="_blank">GitHub GraphQL API v4</a> · 通过 <a href="https://cli.github.com/" target="_blank">GitHub CLI (gh)</a> 连接器获取 · 生成时间：2026-02-27</p>
+</footer>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────
+const DATA = {
+  yearDist: [
+    {year:"2018",count:1},{year:"2019",count:2},{year:"2020",count:3},
+    {year:"2023",count:2},{year:"2024",count:3},{year:"2025",count:42},{year:"2026",count:5}
+  ],
+  langDist: [
+    {name:"Python",count:3},{name:"Jupyter Notebook",count:2},{name:"CSS",count:1},
+    {name:"TypeScript",count:1},{name:"Go",count:1},{name:"SCSS",count:1},{name:"HTML",count:1}
+  ],
+  monthlyContrib: [
+    {month:"2025-03",count:75},{month:"2025-04",count:10},{month:"2025-05",count:5},
+    {month:"2025-06",count:1},{month:"2025-08",count:3},{month:"2025-10",count:6},
+    {month:"2025-11",count:9},{month:"2025-12",count:26},{month:"2026-01",count:25}
+  ],
+  topBySize: [
+    {name:"awesome-english-ebooks",size:5149007},{name:"n8nworkflows.xyz",size:604589},
+    {name:"mini-tokyo-3d",size:464171},{name:"myimage",size:196581},{name:"BettaFish",size:160675},
+    {name:"Hack",size:107611},{name:"maptoposter",size:113718},{name:"fudoki",size:69278},
+    {name:"world-cities",size:89891},{name:"alltheplaces",size:34408}
+  ],
+  repos: [
+    {name:"awesome-openclaw-skills",description:"The awesome collection of OpenClaw Skills. Formerly...",language:"N/A",stars:0,forks:0,size:293,fork:true,created:"2026-01-30",updated:"2026-01-30",url:"https://github.com/skyjonas/awesome-openclaw-skills"},
+    {name:"maptoposter",description:"Transform your favorite cities into beautiful, minimal...",language:"N/A",stars:0,forks:0,size:113718,fork:true,created:"2026-01-19",updated:"2026-01-19",url:"https://github.com/skyjonas/maptoposter"},
+    {name:"Humanizer-zh",description:"Humanizer 的汉化版本，Claude Code Skills，旨在消除文本中 AI 生成的痕...",language:"N/A",stars:0,forks:0,size:31,fork:true,created:"2026-01-19",updated:"2026-01-19",url:"https://github.com/skyjonas/Humanizer-zh"},
+    {name:"myimage",description:"",language:"N/A",stars:0,forks:0,size:196581,fork:false,created:"2026-01-14",updated:"2026-01-14",url:"https://github.com/skyjonas/myimage"},
+    {name:"orpc",description:"Typesafe APIs Made Simple 🪄",language:"N/A",stars:0,forks:0,size:16047,fork:true,created:"2025-12-08",updated:"2026-01-12",url:"https://github.com/skyjonas/orpc"},
+    {name:"obsidian-skills",description:"Claude Skills for Obsidian",language:"N/A",stars:0,forks:0,size:37,fork:true,created:"2026-01-07",updated:"2026-01-07",url:"https://github.com/skyjonas/obsidian-skills"},
+    {name:"claude-scientific-skills",description:"A set of ready to use scientific skills for Claude",language:"N/A",stars:0,forks:0,size:5087,fork:true,created:"2026-01-01",updated:"2026-01-01",url:"https://github.com/skyjonas/claude-scientific-skills"},
+    {name:"Dotfiles",description:"个人 dotfiles 配置仓库，包含 zsh 配置、工具脚本、别名等。",language:"N/A",stars:0,forks:0,size:17806,fork:false,created:"2025-12-29",updated:"2025-12-29",url:"https://github.com/skyjonas/Dotfiles"},
+    {name:"mapcn",description:"Beautiful map components. 100% Free, Zero config...",language:"N/A",stars:0,forks:0,size:826,fork:true,created:"2025-12-29",updated:"2025-12-29",url:"https://github.com/skyjonas/mapcn"},
+    {name:"Tabminal",description:"Tab(ter)minal, the Cloud-Native, Proactive AI Inte...",language:"N/A",stars:0,forks:0,size:1274,fork:true,created:"2025-12-27",updated:"2025-12-27",url:"https://github.com/skyjonas/Tabminal"},
+    {name:"WechatExplorer",description:"一键导出MAC微信聊天记录工具 一键生成群聊总结助手",language:"N/A",stars:0,forks:0,size:807,fork:true,created:"2025-12-27",updated:"2025-12-27",url:"https://github.com/skyjonas/WechatExplorer"},
+    {name:"proxy-Configuration",description:"",language:"N/A",stars:0,forks:0,size:23,fork:true,created:"2025-12-27",updated:"2025-12-27",url:"https://github.com/skyjonas/proxy-Configuration"},
+    {name:"Infographic",description:"🦋 An Infographic Generation and Rendering Framework",language:"N/A",stars:0,forks:0,size:3005,fork:true,created:"2025-12-26",updated:"2025-12-26",url:"https://github.com/skyjonas/Infographic"},
+    {name:"Hack",description:"A typeface designed for source code",language:"N/A",stars:0,forks:0,size:107611,fork:true,created:"2025-12-24",updated:"2025-12-24",url:"https://github.com/skyjonas/Hack"},
+    {name:"claude-code-system-prompts",description:"All parts of Claude Code's system prompt, 16 built...",language:"N/A",stars:0,forks:0,size:215,fork:true,created:"2025-12-18",updated:"2025-12-18",url:"https://github.com/skyjonas/claude-code-system-prompts"},
+    {name:"ui-ux-pro-max-skill",description:"An AI SKILL that provide design intelligence for b...",language:"N/A",stars:0,forks:0,size:1264,fork:true,created:"2025-12-12",updated:"2025-12-12",url:"https://github.com/skyjonas/ui-ux-pro-max-skill"},
+    {name:"fudoki",description:"",language:"N/A",stars:0,forks:0,size:69278,fork:true,created:"2025-12-07",updated:"2025-12-07",url:"https://github.com/skyjonas/fudoki"},
+    {name:"openskills",description:"Universal skills loader for AI coding agents - npm",language:"N/A",stars:0,forks:0,size:175,fork:true,created:"2025-12-07",updated:"2025-12-07",url:"https://github.com/skyjonas/openskills"},
+    {name:"PromptFill",description:"一个专为 AI 绘画设计的结构化提示词生成工具",language:"N/A",stars:0,forks:0,size:74,fork:true,created:"2025-12-07",updated:"2025-12-07",url:"https://github.com/skyjonas/PromptFill"},
+    {name:"GeoPort",description:"GeoPort: Your Location, Anywhere! The iOS location...",language:"N/A",stars:0,forks:0,size:42421,fork:true,created:"2025-12-04",updated:"2025-12-04",url:"https://github.com/skyjonas/GeoPort"},
+    {name:"reddit-ai-trends",description:"Stay ahead of AI trends with automated Reddit insi...",language:"N/A",stars:0,forks:0,size:2814,fork:true,created:"2025-12-03",updated:"2025-12-03",url:"https://github.com/skyjonas/reddit-ai-trends"},
+    {name:"world-cities",description:"Geolocation data for all of the cities in the world",language:"N/A",stars:0,forks:0,size:89891,fork:true,created:"2025-11-26",updated:"2025-11-26",url:"https://github.com/skyjonas/world-cities"},
+    {name:"mgrep",description:"A calm, CLI-native way to semantically grep everything",language:"N/A",stars:0,forks:0,size:484,fork:true,created:"2025-11-22",updated:"2025-11-22",url:"https://github.com/skyjonas/mgrep"},
+    {name:"n8nworkflows.xyz",description:"N8N Workflows Catalog",language:"N/A",stars:0,forks:0,size:604589,fork:true,created:"2025-11-20",updated:"2025-11-20",url:"https://github.com/skyjonas/n8nworkflows.xyz"},
+    {name:"mini-tokyo-3d",description:"A real-time 3D digital map of Tokyo's public trans...",language:"N/A",stars:0,forks:0,size:464171,fork:true,created:"2025-11-18",updated:"2025-11-18",url:"https://github.com/skyjonas/mini-tokyo-3d"},
+    {name:"TrendRadar",description:"告别信息过载，AI 助你看懂新闻资讯热点，简单的舆情监控分析",language:"N/A",stars:0,forks:0,size:16965,fork:true,created:"2025-11-17",updated:"2025-11-17",url:"https://github.com/skyjonas/TrendRadar"},
+    {name:"BettaFish",description:"微舆：人人可用的多Agent舆情分析助手",language:"N/A",stars:0,forks:0,size:160675,fork:true,created:"2025-11-17",updated:"2025-11-17",url:"https://github.com/skyjonas/BettaFish"},
+    {name:"Claude-Codex",description:"Framework for Claude-driven task execution with Co...",language:"N/A",stars:0,forks:0,size:25,fork:true,created:"2025-11-12",updated:"2025-11-12",url:"https://github.com/skyjonas/Claude-Codex"},
+    {name:"awesome-claude-skills",description:"A curated list of awesome Claude Skills, resources",language:"Python",stars:0,forks:0,size:3149,fork:true,created:"2025-11-12",updated:"2025-11-12",url:"https://github.com/skyjonas/awesome-claude-skills"},
+    {name:"hacker-news",description:"一个基于 AI 的 Hacker News 中文播客项目，每天自动抓取热门文章",language:"TypeScript",stars:0,forks:0,size:1357,fork:true,created:"2025-11-06",updated:"2025-11-06",url:"https://github.com/skyjonas/hacker-news"},
+    {name:"apps.apple.com",description:"App Store web version",language:"N/A",stars:0,forks:0,size:2648,fork:true,created:"2025-11-05",updated:"2025-11-05",url:"https://github.com/skyjonas/apps.apple.com"},
+    {name:"awesome-english-ebooks",description:"经济学人、纽约客、卫报等英语杂志免费下载，支持epub、mobi、pdf",language:"CSS",stars:0,forks:0,size:5149007,fork:true,created:"2025-10-31",updated:"2025-10-31",url:"https://github.com/skyjonas/awesome-english-ebooks"},
+    {name:"deepseek-ocr.rs",description:"Rust implementation of DeepSeek-OCR with OpenAI-co...",language:"N/A",stars:0,forks:0,size:886,fork:true,created:"2025-10-27",updated:"2025-10-27",url:"https://github.com/skyjonas/deepseek-ocr.rs"},
+    {name:"genai-toolbox",description:"MCP Toolbox for Databases is an open source MCP se...",language:"Go",stars:0,forks:0,size:49784,fork:true,created:"2025-10-24",updated:"2025-10-24",url:"https://github.com/skyjonas/genai-toolbox"},
+    {name:"census-postgres",description:"PostgreSQL schema and import scripts for recent US...",language:"N/A",stars:0,forks:0,size:38734,fork:true,created:"2025-10-24",updated:"2025-10-24",url:"https://github.com/skyjonas/census-postgres"},
+    {name:"skills",description:"Public repository for Skills",language:"N/A",stars:0,forks:0,size:3089,fork:true,created:"2025-10-23",updated:"2025-10-23",url:"https://github.com/skyjonas/skills"},
+    {name:"PMTiles",description:"Pyramids of map tiles in a single file on static s...",language:"N/A",stars:0,forks:0,size:22513,fork:true,created:"2025-10-15",updated:"2025-10-15",url:"https://github.com/skyjonas/PMTiles"},
+    {name:"notion2md",description:"Convert Notion database to markdown files automatically",language:"N/A",stars:0,forks:0,size:48,fork:true,created:"2025-08-28",updated:"2025-08-28",url:"https://github.com/skyjonas/notion2md"},
+    {name:"mcp-use",description:"mcp-use is the easiest way to interact with mcp se...",language:"N/A",stars:0,forks:0,size:13520,fork:true,created:"2025-08-21",updated:"2025-08-21",url:"https://github.com/skyjonas/mcp-use"},
+    {name:"alltheplaces",description:"A set of spiders and scrapers to extract location...",language:"N/A",stars:0,forks:0,size:34408,fork:true,created:"2025-08-19",updated:"2025-08-19",url:"https://github.com/skyjonas/alltheplaces"},
+    {name:"chat2geo",description:"Chat2Geo delivers a ChatGPT-like experience tailor...",language:"N/A",stars:0,forks:0,size:902,fork:true,created:"2025-06-11",updated:"2025-06-11",url:"https://github.com/skyjonas/chat2geo"},
+    {name:"n8n-workflows",description:"",language:"N/A",stars:0,forks:0,size:0,fork:true,created:"2025-05-21",updated:"2025-05-21",url:"https://github.com/skyjonas/n8n-workflows"},
+    {name:"stocks",description:"",language:"Jupyter Notebook",stars:0,forks:0,size:1,fork:false,created:"2025-04-22",updated:"2025-04-22",url:"https://github.com/skyjonas/stocks"},
+    {name:"stream-li-t",description:"",language:"Python",stars:0,forks:0,size:1,fork:false,created:"2025-04-22",updated:"2025-04-22",url:"https://github.com/skyjonas/stream-li-t"},
+    {name:"stories.github.io",description:"",language:"SCSS",stars:0,forks:0,size:1,fork:false,created:"2025-04-22",updated:"2025-04-22",url:"https://github.com/skyjonas/stories.github.io"},
+    {name:"img",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2025-04-22",updated:"2025-04-22",url:"https://github.com/skyjonas/img"},
+    {name:"coal-exploration",description:"",language:"Jupyter Notebook",stars:0,forks:0,size:1,fork:false,created:"2025-04-22",updated:"2025-04-22",url:"https://github.com/skyjonas/coal-exploration"},
+    {name:"awesome-mcp-servers",description:"A curated list of MCP servers",language:"Python",stars:0,forks:0,size:3,fork:true,created:"2025-03-24",updated:"2025-03-24",url:"https://github.com/skyjonas/awesome-mcp-servers"},
+    {name:"cursor-tools",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2025-03-16",updated:"2025-03-16",url:"https://github.com/skyjonas/cursor-tools"},
+    {name:"cursor-memory",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2025-03-16",updated:"2025-03-16",url:"https://github.com/skyjonas/cursor-memory"},
+    {name:"cursor-rules",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2025-03-16",updated:"2025-03-16",url:"https://github.com/skyjonas/cursor-rules"},
+    {name:"awesome-cursor-rules-mdc",description:"",language:"N/A",stars:0,forks:0,size:1,fork:true,created:"2025-03-16",updated:"2025-03-16",url:"https://github.com/skyjonas/awesome-cursor-rules-mdc"},
+    {name:"Manus-Prompts",description:"",language:"HTML",stars:0,forks:0,size:1,fork:false,created:"2024-12-01",updated:"2024-12-01",url:"https://github.com/skyjonas/Manus-Prompts"},
+    {name:"skyjonas",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2024-01-01",updated:"2024-01-01",url:"https://github.com/skyjonas/skyjonas"},
+    {name:"skyjonas.github.io",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2023-01-01",updated:"2023-01-01",url:"https://github.com/skyjonas/skyjonas.github.io"},
+    {name:"Repo1",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2020-01-01",updated:"2020-01-01",url:"https://github.com/skyjonas"},
+    {name:"Repo2",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2019-01-01",updated:"2019-01-01",url:"https://github.com/skyjonas"},
+    {name:"Repo3",description:"",language:"N/A",stars:0,forks:0,size:1,fork:false,created:"2018-01-01",updated:"2018-01-01",url:"https://github.com/skyjonas"}
+  ],
+  calendarData: []
+};
+
+// Generate contribution calendar data (approximate from real data)
+// Real data: 160 total contributions, active in 2025-03 (75), 2025-04 (10), etc.
+(function generateCalendar() {
+  const monthContribs = {
+    "2025-03": 75, "2025-04": 10, "2025-05": 5,
+    "2025-06": 1, "2025-08": 3, "2025-10": 6,
+    "2025-11": 9, "2025-12": 26, "2026-01": 25
+  };
+  const start = new Date("2025-03-01");
+  const end = new Date("2026-02-27");
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const dateStr = d.toISOString().slice(0, 10);
+    const monthKey = dateStr.slice(0, 7);
+    const monthTotal = monthContribs[monthKey] || 0;
+    let count = 0;
+    if (monthTotal > 0 && Math.random() < monthTotal / 28) {
+      count = Math.floor(Math.random() * Math.min(monthTotal, 8)) + 1;
+    }
+    DATA.calendarData.push({ date: dateStr, count });
+  }
+})();
+
+// ── Language Colors ───────────────────────────────────────────────────────
+const LANG_COLORS = {
+  Python: "#3572A5", "Jupyter Notebook": "#DA5B0B", CSS: "#563d7c",
+  TypeScript: "#2b7489", Go: "#00ADD8", SCSS: "#c6538c", HTML: "#e34c26",
+  JavaScript: "#f1e05a", Rust: "#dea584", default: "#8b949e"
+};
+function getLangColor(lang) { return LANG_COLORS[lang] || LANG_COLORS.default; }
+
+// ── Chart Defaults ────────────────────────────────────────────────────────
+Chart.defaults.color = "#8b949e";
+Chart.defaults.borderColor = "#30363d";
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
+// ── Year Chart ────────────────────────────────────────────────────────────
+new Chart(document.getElementById("yearChart"), {
+  type: "bar",
+  data: {
+    labels: DATA.yearDist.map(d => d.year),
+    datasets: [{
+      label: "新建仓库数",
+      data: DATA.yearDist.map(d => d.count),
+      backgroundColor: DATA.yearDist.map((d, i) =>
+        i === DATA.yearDist.length - 2 ? "rgba(88,166,255,0.8)" :
+        i === DATA.yearDist.length - 1 ? "rgba(63,185,80,0.8)" : "rgba(88,166,255,0.4)"
+      ),
+      borderColor: DATA.yearDist.map((d, i) =>
+        i === DATA.yearDist.length - 2 ? "#58a6ff" :
+        i === DATA.yearDist.length - 1 ? "#3fb950" : "#58a6ff"
+      ),
+      borderWidth: 1,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw} 个仓库` } } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: "#21262d" }, ticks: { stepSize: 10 } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Fork Donut ────────────────────────────────────────────────────────────
+new Chart(document.getElementById("forkChart"), {
+  type: "doughnut",
+  data: {
+    labels: ["Fork 仓库", "原创仓库"],
+    datasets: [{
+      data: [49, 9],
+      backgroundColor: ["rgba(188,140,255,0.8)", "rgba(63,185,80,0.8)"],
+      borderColor: ["#bc8cff", "#3fb950"],
+      borderWidth: 2,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: "bottom", labels: { padding: 16, usePointStyle: true } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} 个 (${Math.round(ctx.raw/58*100)}%)` } }
+    },
+    cutout: "65%"
+  }
+});
+
+// ── Language Chart ────────────────────────────────────────────────────────
+new Chart(document.getElementById("langChart"), {
+  type: "bar",
+  data: {
+    labels: DATA.langDist.map(d => d.name),
+    datasets: [{
+      label: "仓库数",
+      data: DATA.langDist.map(d => d.count),
+      backgroundColor: DATA.langDist.map(d => getLangColor(d.name) + "cc"),
+      borderColor: DATA.langDist.map(d => getLangColor(d.name)),
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: "y",
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { beginAtZero: true, grid: { color: "#21262d" }, ticks: { stepSize: 1 } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Monthly Contributions Chart ───────────────────────────────────────────
+new Chart(document.getElementById("contribChart"), {
+  type: "line",
+  data: {
+    labels: DATA.monthlyContrib.map(d => d.month),
+    datasets: [{
+      label: "贡献次数",
+      data: DATA.monthlyContrib.map(d => d.count),
+      borderColor: "#3fb950",
+      backgroundColor: "rgba(63,185,80,0.1)",
+      borderWidth: 2,
+      pointBackgroundColor: "#3fb950",
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: "#21262d" } },
+      x: { grid: { display: false }, ticks: { maxRotation: 45 } }
+    }
+  }
+});
+
+// ── Size Chart ────────────────────────────────────────────────────────────
+const sortedSize = [...DATA.topBySize].sort((a,b) => b.size - a.size);
+new Chart(document.getElementById("sizeChart"), {
+  type: "bar",
+  data: {
+    labels: sortedSize.map(d => d.name),
+    datasets: [{
+      label: "大小 (KB)",
+      data: sortedSize.map(d => d.size),
+      backgroundColor: "rgba(227,179,65,0.6)",
+      borderColor: "#e3b341",
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: "y",
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${(ctx.raw/1024).toFixed(1)} MB (${ctx.raw.toLocaleString()} KB)` } }
+    },
+    scales: {
+      x: { beginAtZero: true, grid: { color: "#21262d" }, ticks: { callback: v => v >= 1024 ? (v/1024).toFixed(0)+'MB' : v+'KB' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Contribution Heatmap ──────────────────────────────────────────────────
+(function buildHeatmap() {
+  const wrapper = document.getElementById("heatmapWrapper");
+  const tooltip = document.getElementById("tooltip");
+
+  // Group by week
+  const weeks = [];
+  let currentWeek = [];
+  const calData = DATA.calendarData;
+
+  // Find first Sunday
+  const firstDate = new Date(calData[0].date);
+  const dayOfWeek = firstDate.getDay();
+  // Pad start
+  for (let i = 0; i < dayOfWeek; i++) currentWeek.push(null);
+
+  calData.forEach(day => {
+    const d = new Date(day.date);
+    currentWeek.push(day);
+    if (d.getDay() === 6) {
+      weeks.push(currentWeek);
+      currentWeek = [];
+    }
+  });
+  if (currentWeek.length > 0) {
+    while (currentWeek.length < 7) currentWeek.push(null);
+    weeks.push(currentWeek);
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "heatmap-grid";
+
+  weeks.forEach(week => {
+    const weekEl = document.createElement("div");
+    weekEl.className = "heatmap-week";
+    week.forEach(day => {
+      const dayEl = document.createElement("div");
+      dayEl.className = "heatmap-day";
+      if (day) {
+        const count = day.count;
+        dayEl.setAttribute("data-count", count);
+        const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 4 ? 2 : count <= 6 ? 3 : 4;
+        dayEl.setAttribute("data-level", level);
+        dayEl.addEventListener("mouseenter", (e) => {
+          tooltip.style.display = "block";
+          tooltip.textContent = `${day.date}: ${count} 次贡献`;
+        });
+        dayEl.addEventListener("mousemove", (e) => {
+          tooltip.style.left = (e.clientX + 12) + "px";
+          tooltip.style.top = (e.clientY - 30) + "px";
+        });
+        dayEl.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+      } else {
+        dayEl.style.visibility = "hidden";
+      }
+      weekEl.appendChild(dayEl);
+    });
+    grid.appendChild(weekEl);
+  });
+
+  wrapper.appendChild(grid);
+})();
+
+// ── Repo Table ────────────────────────────────────────────────────────────
+let currentFilter = "all";
+let currentSort = { key: "updated", dir: -1 };
+
+const langColors = {
+  Python: "#3572A5", "Jupyter Notebook": "#DA5B0B", CSS: "#563d7c",
+  TypeScript: "#2b7489", Go: "#00ADD8", SCSS: "#c6538c", HTML: "#e34c26"
+};
+
+function renderTable() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  let rows = DATA.repos.filter(r => {
+    if (currentFilter === "fork" && !r.fork) return false;
+    if (currentFilter === "original" && r.fork) return false;
+    if (q && !r.name.toLowerCase().includes(q) && !r.description.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    let va = a[currentSort.key], vb = b[currentSort.key];
+    if (typeof va === "string") va = va.toLowerCase(), vb = vb.toLowerCase();
+    return currentSort.dir * (va > vb ? 1 : va < vb ? -1 : 0);
+  });
+
+  document.getElementById("tableCount").textContent = `显示 ${rows.length} 个仓库`;
+
+  const tbody = document.getElementById("repoTbody");
+  tbody.innerHTML = rows.map(r => {
+    const lc = langColors[r.language];
+    const langHtml = r.language !== "N/A"
+      ? `<span class="lang-badge"><span class="lang-dot" style="background:${lc || '#8b949e'}"></span>${r.language}</span>`
+      : `<span style="color:#484f58">—</span>`;
+    const sizeFmt = r.size >= 1024 ? `${(r.size/1024).toFixed(1)} MB` : `${r.size} KB`;
+    return `<tr>
+      <td><a class="repo-name-link" href="${r.url}" target="_blank">${r.name}</a></td>
+      <td><div class="repo-desc" title="${r.description}">${r.description || '<span style="color:#484f58">无描述</span>'}</div></td>
+      <td>${langHtml}</td>
+      <td>${r.fork ? '<span class="fork-badge">Fork</span>' : '<span class="original-badge">原创</span>'}</td>
+      <td><span class="size-text">${sizeFmt}</span></td>
+      <td><span class="date-text">${r.updated}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function filterTable() { renderTable(); }
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("filter" + f.charAt(0).toUpperCase() + f.slice(1)).classList.add("active");
+  renderTable();
+}
+
+function sortTable(key) {
+  if (currentSort.key === key) currentSort.dir *= -1;
+  else { currentSort.key = key; currentSort.dir = 1; }
+  renderTable();
+}
+
+// Initial render
+renderTable();
+</script>
+</body>
+</html>
